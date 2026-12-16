@@ -100,6 +100,26 @@ elif MODE == 'yawn':
     bwoop(S(9), 560, 150, S(11) - S(9), .2)
     thud(S(11) + .1, .35)
     yawn(S(13) + D(13) * .05, .9, .16); chime(S(13) + D(13) * .7)
+elif MODE == 'clap':
+    def S(i): return L[i]['start'] - .05
+    def D(i): return (L[i + 1]['start'] if i + 1 < len(L) else TOTAL) - L[i]['start']
+    def P(i, f): return S(i) + D(i) * f
+    def clap(at, vol=.35):
+        n = int(.09 * SR); x = rng.normal(0, 1, n); x = np.diff(np.concatenate([[0], x])) * np.exp(-np.arange(n) / (SR * .012)); add(sfx, x * vol, at)
+    def snap(at, vol=.4):
+        n = int(.05 * SR); x = rng.normal(0, 1, n) * np.exp(-np.arange(n) / (SR * .004)); add(sfx, np.diff(np.concatenate([[0], x])) * vol, at)
+        add(sfx, note(mid(100), .1, 'pluck', .05), at)
+    for i, f in [(0, .5), (1, .4), (2, .42), (3, .38), (4, .26), (4, .4)]: clap(P(i, f) - .03)
+    bwoop(P(0, .5), 700, 140, .8, .2); chime(P(1, .4), (72, 76, 79, 84), .08)
+    bwoop(P(2, .44), 600, 160, .6, .15); bwoop(P(3, .4), 600, 160, .6, .15); bwoop(P(4, .41), 500, 120, .9, .2)
+    k = P(5, .3)
+    while k < S(6): clap(k, .25); k += 1 / 7
+    chime(P(6, .3), (72, 76, 79), .08)
+    snap(P(8, .55)); chime(P(8, .6), (84, 88, 91), .08)
+    for i, nsn in [(9, 1), (10, 2), (11, 3)]:
+        for j in range(nsn): snap(S(i) + .05 + j * .18)
+        chime(S(i) + .1 + nsn * .18, (76, 79, 84, 88), .07)
+    whoosh(S(12) - .2, .5, .15); chime(P(13, .6), (84, 79, 76, 72), .08)
 else:
     st = [(0, .8), (1, .7), (3, .9), (6, -.2), (11, .1), (12, .1)]
     for i, off in st: bwoop(L[i]['start'] + off)
