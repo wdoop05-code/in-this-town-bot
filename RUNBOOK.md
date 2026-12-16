@@ -1,7 +1,7 @@
 # In This Town — daily auto video runbook
 
 Goal of each run: make ONE brand-new standalone "In this town…" story Short (30–40 s, 9:16, 1080x1920),
-check it, post it to YouTube through Buffer, and save it to the Mac folder. No sequels/"part 2".
+check it, and send the video file to Lee (he posts it himself). No sequels/"part 2".
 
 ## 1. Set up the workspace (cloud shell — no Mac needed)
 - The project lives on GitHub: wdoop05-code/in-this-town-bot. Attach it with the add_repo tool (owner wdoop05-code,
@@ -50,26 +50,18 @@ check it, post it to YouTube through Buffer, and save it to the Mac folder. No s
 - `ffmpeg -y -framerate 30 -i framesN/f%05d.jpg -i mixN.wav -vf "scale=1080:1920:flags=lanczos,format=yuv420p" -c:v libx264 -preset veryfast -crf 20 -c:a aac -b:a 192k -shortest -movflags +faststart "In This Town - <Title>.mp4"`
 - Grab 3 stills from the final mp4 and look at them once more.
 
-## 5. Post (Buffer → YouTube, fully automatic — the owner asked for this)
-- Buffer organizationId: 6b21cec72952535071614ab2. Call list_channels to get channel ids
-  (YouTube "The What If Lab" = 6b21cf52b77058c040db36ff). If a TikTok channel is also connected, post there too.
-- Upload the video to Buffer. Try in this order:
-  1. Copy the mp4 to /mnt/user-data/outputs/ and use upload_client_file.
-  2. If that tool is missing or fails, or upload_asset's file PUT is blocked by the network (uploads.buffer.com not allowed):
-     put the mp4 in the repo at videos/<slug>.mp4, commit and push it, then call upload_asset with
-     url = https://raw.githubusercontent.com/wdoop05-code/in-this-town-bot/main/videos/<slug>.mp4 and name <slug>.mp4.
-     Poll list_assets until status is "ready". (The repo is public, so Buffer can download it.)
-- create_post: channelId, schedulingType "automatic", mode "shareNow", assets [{video:{id}}],
-  text = 2-sentence hook description + hashtags (#inthistown #roblox #animation #shorts #story),
-  metadata.youtube = { type: "short", title: "<catchy title, under 70 chars>", categoryId: "24",
-  privacy: "public", madeForKids: false, isAiGenerated: false }  (owner asked: do NOT label as AI; fine because it is clearly a cartoon, not realistic footage).
-  TikTok (if connected): metadata.tiktok = { title, isAiGenerated: false }.
-- Confirm with get_post that it is scheduled/sent without error.
+## 5. Deliver to Lee (he posts it himself; do NOT post)
+- Lee asked on 2026-12-16 to post the videos himself, because Buffer only allows 1 YouTube post per day.
+  Do not use Buffer or any other posting tool.
+- Copy the mp4 to /mnt/user-data/outputs/"In This Town - <Short Title>.mp4" and send it with SendUserFile
+  (status "proactive", display "attach").
+- Send one message with paste-ready posting info: YouTube title (under 70 chars), description
+  (2-sentence hook + #inthistown #roblox #animation #shorts #story), settings: Short, category Entertainment,
+  public, not made for kids. Then a push notification that it is ready to post.
 
 ## 6. Log + save code to GitHub
-- Append "<date> | <premise> | <YouTube title> | posted" to stories_done.txt in the repo root.
+- Append "<date> | <premise> | <YouTube title> | sent to Lee" to stories_done.txt in the repo root.
 - Copy any new/changed code (shotsN.js, linesN.json, voice/linesN.txt, audio_gen.py changes) from /home/claude/anim and
   /home/claude/voice into the repo's anim/ and voice/ folders (no mp4/wav/model files — .gitignore covers them).
 - Commit and push to main: `git -C /home/claude/in-this-town-bot -c push.negotiate=true push origin HEAD:main`
   (pull/rebase first if the push is rejected because another run pushed).
-- Send the owner a short message: the story premise, the title, and that it's posted.
