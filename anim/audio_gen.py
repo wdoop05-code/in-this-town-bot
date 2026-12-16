@@ -1,0 +1,97 @@
+import sys
+import numpy as np, soundfile as sf, json
+SR = 44100
+d = json.load(open(sys.argv[1])); TOTAL = d['total'] + 1.6
+N = int(TOTAL * SR); t = np.arange(N) / SR
+rng = np.random.default_rng(3)
+def env(n, a=.005, r=.2):
+    e = np.ones(n); ai = int(a * SR); e[:ai] = np.linspace(0, 1, ai)
+    e *= np.exp(-np.arange(n) / (r * SR)); return e
+def note(f, dur, kind='pluck', vol=.2):
+    n = int(dur * SR); tt = np.arange(n) / SR
+    if kind == 'pluck': w = np.sign(np.sin(2*np.pi*f*tt)) * .35 + np.sin(2*np.pi*f*tt) * .65; return w * env(n, .003, .12) * vol
+    if kind == 'bass': w = np.sin(2*np.pi*f*tt) + .3*np.sin(4*np.pi*f*tt); return w * env(n, .005, .35) * vol
+    if kind == 'pad': w = sum(np.sin(2*np.pi*f*k*tt + k) / k for k in (1, 2, 3)); e = np.minimum(1, tt / .4) * np.minimum(1, (dur - tt) / .4); return w * e * vol
+music = np.zeros(N)
+def add(buf, x, at):
+    i = int(at * SR)
+    if i < 0: x = x[-i:]; i = 0
+    j = min(N, i + len(x))
+    if i < N and j > i: buf[i:j] += x[:j - i]
+mid = lambda m: 440 * 2 ** ((m - 69) / 12)
+bpm = 118; beat = 60 / bpm
+chords = [[60, 64, 67], [55, 59, 62], [57, 60, 64], [53, 57, 60]]  # C G Am F
+dark_s, dark_e = -1, -1
+b = 0
+while b * beat < TOTAL:
+    tb = b * beat; ch = chords[(b // 8) % 4]
+    dark = dark_s <= tb < dark_e
+    if not dark:
+        add(music, note(mid(ch[0] - 24), beat * .9, 'bass', .32), tb)
+        for k in range(2):
+            m = ch[(b * 2 + k) % 3] + 12 + (12 if (b % 4 == 3 and k) else 0)
+            add(music, note(mid(m), beat / 2, 'pluck', .085), tb + k * beat / 2)
+        # kick + hat
+        n = int(.12 * SR); tt = np.arange(n) / SR
+        if b % 2 == 0: add(music, np.sin(2*np.pi*(50 + 90*np.exp(-tt*40))*tt) * np.exp(-tt*25) * .5, tb)
+        hn = int(.04 * SR); add(music, rng.normal(0, 1, hn) * np.exp(-np.arange(hn) / (SR * .008)) * .06, tb + beat / 2)
+    elif b % 8 == 0:
+        for m in [57, 60, 64]:
+            add(music, note(mid(m - 12), beat * 8, 'pad', .05), tb)
+    b += 1
+sfx = np.zeros(N)
+L = d['lines']
+def whoosh(at, dur=.6, vol=.25):
+    n = int(dur * SR); x = rng.normal(0, 1, n)
+    x = np.convolve(x, np.ones(30) / 30, 'same'); e = np.sin(np.linspace(0, np.pi, n)) ** 2
+    add(sfx, x * e * vol, at)
+def bwoop(at, f0=900, f1=180, dur=.7, vol=.25):
+    n = int(dur * SR); tt = np.arange(n) / SR; f = np.geomspace(f0, f1, n); ph = 2*np.pi*np.cumsum(f)/SR
+    add(sfx, np.sin(ph) * np.sin(np.linspace(0, np.pi, n)) * vol, at)
+def chime(at, notes=(72, 76, 79, 84, 88, 91), vol=.09):
+    for k, m in enumerate(notes): add(sfx, note(mid(m), .8, 'pluck', vol), at + k * .12)
+MODE = sys.argv[4]
+if MODE == 'p3':
+    for i in (1, 3, 4, 10): whoosh(L[i]['start'] - .3)
+    chime(L[8]['start']); chime(L[9]['start'] + 1, (76, 79, 84, 88, 91, 96))
+    for k in range(10): add(sfx, note(mid(84 + (k % 2) * 5), .12, 'pluck', .05), L[12]['start'] + 1.0 + k * .1)
+elif MODE == 'grav':
+    bwoop(L[0]['start'] + .6, 300, 900, 1.2, .18)
+    for k in range(6): add(sfx, note(mid(88 if k % 2 else 83), .18, 'pluck', .12), L[1]['start'] + k * .22)
+    bwoop(L[6]['start'] + .5, 250, 800, 1.0, .2); whoosh(L[7]['start'], 1.2, .3)
+    n = int(.5 * SR); tt = np.arange(n) / SR
+    add(sfx, np.sin(2*np.pi*(90 - 50*tt)*tt) * np.exp(-tt*8) * .6, L[8]['start'] + .3)
+    chime(L[10]['start'] + .2); whoosh(L[12]['start'] - .3)
+elif MODE == 'sneeze':
+    def pop(at): bwoop(at, 1400, 500, .25, .25); whoosh(at, .35, .2)
+    for i, off in [(0, 1.4), (0, 1.6), (1, 1.4), (2, .0), (3, 1.6), (4, .0), (12, 1.05)]: pop(L[i]['start'] - .05 + off)
+    for k in range(6): pop(L[7]['start'] - .05 + 1.1 + k * .12)
+    d8 = L[9]['start'] - L[8]['start']
+    for k in range(7):
+        for c in range(3): pop(L[8]['start'] - .05 + ((c - k * .37) % 1 + 0.75 / 1) / 2.2 + 0)
+    pop(L[9]['start'] - .05); pop(L[9]['start'] - .05 + (L[10]['start'] - L[9]['start']) / 2)
+elif MODE == 'pets':
+    for i in (0, 4): whoosh(L[i]['start'] - .3)
+    chime(L[4]['start'] + .8, (84, 88, 91), .08)
+    a0, b0 = L[9]['start'] + .4, L[12]['start']
+    n = int((b0 - a0) * SR); x = rng.normal(0, 1, n); x = np.convolve(x, np.ones(400) / 400, 'same') * 14
+    add(sfx, x * np.minimum(1, np.arange(n) / (.5 * SR)) * .5, a0)
+    bwoop(L[10]['start'], 120, 400, 2.4, .25); bwoop(L[11]['start'], 150, 600, 1.5, .3)
+    chime(L[13]['start'])
+else:
+    st = [(0, .8), (1, .7), (3, .9), (6, -.2), (11, .1), (12, .1)]
+    for i, off in st: bwoop(L[i]['start'] + off)
+    bwoop(L[7]['start'] + .6, 180, 700, .6, .2)
+    chime(L[13]['start'] + .9, (84, 79, 76, 72), .1)
+    for i in (5, 8): whoosh(L[i]['start'] - .3)
+voice, vsr = sf.read(sys.argv[2])
+if voice.ndim > 1: voice = voice.mean(1)
+vi = np.interp(np.arange(int(len(voice) * SR / vsr)) / SR, np.arange(len(voice)) / vsr, voice)
+vo = np.zeros(N); vo[:min(N, len(vi))] = vi[:N]
+# duck music under voice
+venv = np.convolve(np.abs(vo), np.ones(4410) / 4410, 'same'); duck = 1 - .45 * np.clip(venv / (venv.max() * .3), 0, 1)
+mix = vo * 1.0 / np.abs(vo).max() * .9 + music * duck * .55 + sfx
+fade = int(.6 * SR); mix[-fade:] *= np.linspace(1, 0, fade)
+mix /= max(1, np.abs(mix).max() / .97)
+sf.write(sys.argv[3], mix.astype(np.float32), SR)
+print('ok', TOTAL)
