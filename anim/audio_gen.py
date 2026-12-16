@@ -78,6 +78,28 @@ elif MODE == 'pets':
     add(sfx, x * np.minimum(1, np.arange(n) / (.5 * SR)) * .5, a0)
     bwoop(L[10]['start'], 120, 400, 2.4, .25); bwoop(L[11]['start'], 150, 600, 1.5, .3)
     chime(L[13]['start'])
+elif MODE == 'yawn':
+    def S(i): return L[i]['start'] - .05
+    def D(i): return (L[i + 1]['start'] if i + 1 < len(L) else TOTAL) - L[i]['start']
+    def yawn(at, dur=.8, vol=.16): bwoop(at, 520, 210, dur, vol)
+    def thud(at, vol=.45):
+        n = int(.3 * SR); tt = np.arange(n) / SR; add(sfx, np.sin(2*np.pi*(70 - 30*tt)*tt) * np.exp(-tt*14) * vol, at)
+    def bang(at, vol=.22):
+        n = int(.5 * SR); x = rng.normal(0, 1, n) * np.exp(-np.arange(n) / (SR * .09)); add(sfx, x * vol, at)
+        for k in range(5): add(sfx, note(mid(96 + (k % 3) * 2), .08, 'pluck', .025), at + .15 + k * .05)
+    yawn(S(0) + D(0) * .08); thud(S(0) + D(0) * .55)
+    yawn(S(1) + D(1) * .03)
+    for i in range(6): thud(S(1) + D(1) * (.5 + i * .06), .3)
+    yawn(S(2) + D(2) * .03); whoosh(S(2) + D(2) * .4, .5, .15)
+    chime(S(3) + D(3) * .2, (72, 76, 79), .08)
+    yawn(S(5)); yawn(S(5) + .15, .7, .1)
+    chime(S(6) + .6, (84, 88, 91), .08)
+    tb = S(7)
+    while tb < S(13): bang(tb + .1); tb += .55
+    yawn(S(8) + D(8) * .2, .7, .12)
+    bwoop(S(9), 560, 150, S(11) - S(9), .2)
+    thud(S(11) + .1, .35)
+    yawn(S(13) + D(13) * .05, .9, .16); chime(S(13) + D(13) * .7)
 else:
     st = [(0, .8), (1, .7), (3, .9), (6, -.2), (11, .1), (12, .1)]
     for i, off in st: bwoop(L[i]['start'] + off)
