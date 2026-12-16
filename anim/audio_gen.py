@@ -167,6 +167,28 @@ elif MODE == 'rain':
     bwoop(P(11, .02), 150, 400, D(11) * .3, .12); whoosh(P(11, .32), .8, .25); whoosh(P(11, .62), 1.0, .3)
     chime(P(12, .1), (72, 76, 79), .07)
     bwoop(P(13, .3), 300, 260, .5, .12); chime(P(13, .55), (84, 79, 76, 72), .08)
+elif MODE == 'float':
+    def S(i): return L[i]['start'] - .05
+    def D(i): return (L[i + 1]['start'] if i + 1 < len(L) else TOTAL) - L[i]['start']
+    def P(i, f): return S(i) + D(i) * f
+    def rise(at, dur=.9, vol=.14): bwoop(at, 260, 900, dur, vol); chime(at + dur * .6, (84, 88, 91), .05)
+    def thud(at, vol=.6):
+        n = int(.5 * SR); tt = np.arange(n) / SR
+        add(sfx, np.sin(2*np.pi*(90 - 50*tt)*tt) * np.exp(-tt*8) * vol, at)
+    rise(P(0, .3), 1.2); rise(P(1, .35), .6)
+    rise(P(2, .05), .8, .08)
+    for k in range(3): bwoop(P(3, .1) + k * .4, 300, 220, .2, .12)
+    chime(P(4, .2), (72, 76, 79, 84), .07)
+    for f in (0, .3, .6): add(sfx, note(mid(84 + f * 10), .25, 'pluck', .1), P(5, f)); whoosh(P(5, f), .3, .12)
+    rise(P(5, .25), 1.6, .1)
+    thud(P(6, .12), .45); whoosh(P(6, .12), 1.2, .35); bwoop(P(6, .12), 200, 1400, 1.3, .18)
+    whoosh(P(7, .0), 1.5, .3); whoosh(P(7, .5), 1.0, .2)
+    whoosh(S(8) - .1, .4, .12)
+    bwoop(P(9, .25), 700, 650, .25, .15)
+    bwoop(P(10, .0), 1400, 200, D(10) * .4, .22); whoosh(P(10, .0), D(10) * .42, .3); thud(P(10, .42), .8)
+    chime(P(11, .4), (76, 79, 84), .07); rise(P(11, .75), 1.0, .1)
+    rise(P(12, .0), D(12) * 1.1, .16); whoosh(P(12, .2), 1.0, .2)
+    chime(P(13, .55), (84, 79, 76, 72), .08)
 else:
     st = [(0, .8), (1, .7), (3, .9), (6, -.2), (11, .1), (12, .1)]
     for i, off in st: bwoop(L[i]['start'] + off)
