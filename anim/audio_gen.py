@@ -120,6 +120,24 @@ elif MODE == 'clap':
         for j in range(nsn): snap(S(i) + .05 + j * .18)
         chime(S(i) + .1 + nsn * .18, (76, 79, 84, 88), .07)
     whoosh(S(12) - .2, .5, .15); chime(P(13, .6), (84, 79, 76, 72), .08)
+elif MODE == 'hiccup':
+    def S(i): return L[i]['start'] - .05
+    def D(i): return (L[i + 1]['start'] if i + 1 < len(L) else TOTAL) - L[i]['start']
+    def P(i, f): return S(i) + D(i) * f
+    def hic(at, vol=.22):
+        bwoop(at, 380, 1100, .12, vol)
+        n = int(.06 * SR); add(sfx, rng.normal(0, 1, n) * np.exp(-np.arange(n) / (SR * .01)) * .08, at)
+    def grow(at, dur=.5, vol=.15): bwoop(at + .08, 200, 520, dur, vol)
+    for i, f, g in [(0, .55, .4), (1, .08, .4), (1, .55, .6), (2, .3, .3), (6, .6, .3), (7, .1, .6), (8, .08, 1.0)]:
+        hic(P(i, f)); grow(P(i, f), g)
+    whoosh(P(2, .42), .8, .25); grow(P(2, .42), 1.0, .18)
+    whoosh(S(3), .7, .3)
+    bwoop(P(4, .5), 900, 200, .5, .2); whoosh(P(4, .5), .4, .2)
+    whoosh(P(5, .38), .3, .2); bwoop(P(5, .5), 1000, 160, .8, .25)
+    for k in range(3): chime(P(9, .02 + k * .33), (79 + k * 2, 83 + k * 2, 86 + k * 2), .06)
+    chime(P(11, .58), (72, 68, 65), .1)
+    bwoop(P(12, .05), 1200, 120, 1.2, .25); add(sfx, note(mid(96), .15, 'pluck', .08), P(12, .45))
+    chime(P(13, .35), (84, 79, 76, 72), .08)
 else:
     st = [(0, .8), (1, .7), (3, .9), (6, -.2), (11, .1), (12, .1)]
     for i, off in st: bwoop(L[i]['start'] + off)
