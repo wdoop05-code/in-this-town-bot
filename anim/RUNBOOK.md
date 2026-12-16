@@ -3,14 +3,16 @@
 Goal of each run: make ONE brand-new standalone "In this town…" story Short (30–40 s, 9:16, 1080x1920),
 check it, post it to YouTube through Buffer, and save it to the Mac folder. No sequels/"part 2".
 
-## 1. Set up the workspace (cloud shell)
-- Stage `project.tar.gz` and `stories_done.txt` from the Mac folder (~/Movies/In This Town Bot) and extract:
-  `mkdir -p /home/claude && tar -xzf project.tar.gz -C /home/claude` → gives /home/claude/anim and /home/claude/voice
+## 1. Set up the workspace (cloud shell — no Mac needed)
+- The project lives on GitHub: wdoop05-code/in-this-town-bot. Attach it with the add_repo tool (owner wdoop05-code,
+  repo in-this-town-bot, access "push"), then clone it to /home/claude/in-this-town-bot as add_repo says.
+- `cp -r /home/claude/in-this-town-bot/anim /home/claude/in-this-town-bot/voice /home/claude/` (scripts expect /home/claude/anim and /home/claude/voice)
 - `cd /home/claude/anim && npm i three@0.170.0`
 - `pip install --break-system-packages -q kokoro-onnx soundfile playwright opencv-python-headless`
 - Voice model (GitHub release):
   `cd /home/claude/voice && curl -sSL -o kokoro.onnx https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx && curl -sSL -o voices.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin`
 - Chrome is at /usr/bin/google-chrome; caption font "Archivo Black" must exist (`fc-list | grep -i archivo`).
+- Read stories_done.txt from the repo root.
 
 ## 2. Write the story
 - Pick a NEW premise not in stories_done.txt. Format: "In this town, <one weird rule>." Funny + a bit of superpower,
@@ -59,7 +61,10 @@ check it, post it to YouTube through Buffer, and save it to the Mac folder. No s
   TikTok (if connected): metadata.tiktok = { title, isAiGenerated: false }.
 - Confirm with get_post that it is scheduled/sent without error.
 
-## 6. Save + log
-- Commit the mp4 to ~/Movies/In This Town Bot/videos/ and append the premise + title + date to stories_done.txt (commit it back).
-- Also re-pack and commit project.tar.gz if code changed (new shots file / audio mode), so tomorrow can reuse it.
+## 6. Log + save code to GitHub
+- Append "<date> | <premise> | <YouTube title> | posted" to stories_done.txt in the repo root.
+- Copy any new/changed code (shotsN.js, linesN.json, voice/linesN.txt, audio_gen.py changes) from /home/claude/anim and
+  /home/claude/voice into the repo's anim/ and voice/ folders (no mp4/wav/model files — .gitignore covers them).
+- Commit and push to main: `git -C /home/claude/in-this-town-bot -c push.negotiate=true push origin HEAD:main`
+  (pull/rebase first if the push is rejected because another run pushed).
 - Send the owner a short message: the story premise, the title, and that it's posted.
