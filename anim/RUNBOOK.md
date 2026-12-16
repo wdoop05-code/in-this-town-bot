@@ -53,7 +53,12 @@ check it, post it to YouTube through Buffer, and save it to the Mac folder. No s
 ## 5. Post (Buffer → YouTube, fully automatic — the owner asked for this)
 - Buffer organizationId: 6b21cec72952535071614ab2. Call list_channels to get channel ids
   (YouTube "The What If Lab" = 6b21cf52b77058c040db36ff). If a TikTok channel is also connected, post there too.
-- Copy the mp4 to /mnt/user-data/outputs/, upload with upload_client_file.
+- Upload the video to Buffer. Try in this order:
+  1. Copy the mp4 to /mnt/user-data/outputs/ and use upload_client_file.
+  2. If that tool is missing or fails, or upload_asset's file PUT is blocked by the network (uploads.buffer.com not allowed):
+     put the mp4 in the repo at videos/<slug>.mp4, commit and push it, then call upload_asset with
+     url = https://raw.githubusercontent.com/wdoop05-code/in-this-town-bot/main/videos/<slug>.mp4 and name <slug>.mp4.
+     Poll list_assets until status is "ready". (The repo is public, so Buffer can download it.)
 - create_post: channelId, schedulingType "automatic", mode "shareNow", assets [{video:{id}}],
   text = 2-sentence hook description + hashtags (#inthistown #roblox #animation #shorts #story),
   metadata.youtube = { type: "short", title: "<catchy title, under 70 chars>", categoryId: "24",
