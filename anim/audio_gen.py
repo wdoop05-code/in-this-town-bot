@@ -138,6 +138,35 @@ elif MODE == 'hiccup':
     chime(P(11, .58), (72, 68, 65), .1)
     bwoop(P(12, .05), 1200, 120, 1.2, .25); add(sfx, note(mid(96), .15, 'pluck', .08), P(12, .45))
     chime(P(13, .35), (84, 79, 76, 72), .08)
+elif MODE == 'rain':
+    def S(i): return L[i]['start'] - .05
+    def D(i): return (L[i + 1]['start'] if i + 1 < len(L) else TOTAL) - L[i]['start']
+    def P(i, f): return S(i) + D(i) * f
+    def rainn(a, b, vol=.12, fade=.4):
+        n = int((b - a) * SR)
+        if n <= 0: return
+        x = rng.normal(0, 1, n); x = x - np.convolve(x, np.ones(8) / 8, 'same')
+        e = np.minimum(1, np.minimum(np.arange(n), n - np.arange(n)) / (fade * SR)); add(sfx, x * e * vol, a)
+    def thunder(at, vol=.5):
+        n = int(1.6 * SR); x = np.convolve(rng.normal(0, 1, n), np.ones(250) / 250, 'same') * 12
+        add(sfx, x * np.exp(-np.arange(n) / (SR * .45)) * vol, at)
+    def offkey(at, dur, sp=.22, vol=.06, bad=1.0):
+        k = 0
+        while k * sp < dur:
+            m = 67 + [0, 4, 7, 5, 2][k % 5] + rng.normal(0, .8 * bad); add(sfx, note(mid(m), sp * .9, 'pluck', vol), at + k * sp); k += 1
+    offkey(P(0, .02), D(0) * .9, .2, .05, .6); rainn(P(0, .35), S(1), .07)
+    for k in range(6): add(sfx, note(mid(79 + [0, 4, 7, 12, 7, 4][k]), .3, 'pluck', .05), P(1, .05) + k * .28)
+    chime(P(1, .45), (84, 88, 91, 96), .08)
+    offkey(P(2, .02), D(2) * .95, .14, .07, 3); rainn(P(2, .1), S(3), .14); thunder(P(2, .5)); thunder(P(2, .62), .3)
+    offkey(S(3), D(3) * .9, .14, .05, 3); rainn(S(3), S(4), .1)
+    offkey(P(6, .02), D(6) * .5, .12, .07, 4)
+    for k in range(4): add(sfx, note(mid(96), .08, 'pluck', .05), P(6, .62) + k * .35)
+    whoosh(S(8) - .2, .5, .15)
+    bwoop(P(9, .05), 200, 520, D(9) * .9, .14)
+    offkey(S(10), D(10), .12, .08, 5); rainn(S(10), P(11, .95), .18); thunder(P(10, .15), .6); thunder(P(10, .55), .4); thunder(P(10, .8), .3)
+    bwoop(P(11, .02), 150, 400, D(11) * .3, .12); whoosh(P(11, .32), .8, .25); whoosh(P(11, .62), 1.0, .3)
+    chime(P(12, .1), (72, 76, 79), .07)
+    bwoop(P(13, .3), 300, 260, .5, .12); chime(P(13, .55), (84, 79, 76, 72), .08)
 else:
     st = [(0, .8), (1, .7), (3, .9), (6, -.2), (11, .1), (12, .1)]
     for i, off in st: bwoop(L[i]['start'] + off)
