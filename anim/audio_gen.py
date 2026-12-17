@@ -284,6 +284,34 @@ elif MODE == 'late':
     nn = int(.4 * SR); tt = np.arange(nn) / SR
     add(sfx, np.sin(2*np.pi*(90 - 50*tt)*tt) * np.exp(-tt*8) * .5, P(13, .05))
     chime(P(13, .45), (84, 79, 76, 72), .08)
+elif MODE == 'veggie':
+    def S(i): return L[i]['start'] - .05
+    def D(i): return (L[i + 1]['start'] if i + 1 < len(L) else TOTAL) - L[i]['start']
+    def P(i, f): return S(i) + D(i) * f
+    def munch(at, n=3, vol=.13):
+        for k in range(n):
+            m = int(.08 * SR); add(sfx, np.convolve(rng.normal(0, 1, m), np.ones(20) / 20, 'same') * 5 * np.exp(-np.arange(m) / (SR * .03)) * vol, at + k * .14)
+    def power(at, vol=.14): bwoop(at, 260, 900, .6, vol); chime(at + .35, (84, 88, 91), .05)
+    def thud(at, vol=.6):
+        nn = int(.5 * SR); tt = np.arange(nn) / SR
+        add(sfx, np.sin(2*np.pi*(90 - 50*tt)*tt) * np.exp(-tt*8) * vol, at)
+    def woof(at, vol=.2): bwoop(at, 520, 260, .16, vol); bwoop(at + .22, 540, 250, .16, vol)
+    munch(P(0, .05), 4); power(P(0, .45))
+    munch(P(1, .02), 3); power(P(1, .3)); whoosh(P(1, .32), .5, .2)
+    for k in range(4): thud(P(2, .1 + k * .2), .15)
+    munch(P(3, .05), 3); power(P(3, .36)); bwoop(P(3, .4), 120, 260, 1.0, .2)
+    whoosh(P(4, .05), .7, .3); thud(P(4, .55), .8)
+    bwoop(P(5, .5), 500, 250, .6, .12)
+    for k in range(3): bwoop(P(6, .1 + k * .15), 200, 160, .12, .08)
+    thud(P(6, .65), .35)
+    for k in range(3): add(sfx, note(mid(76 - k * 2), .1, 'pluck', .04), P(7, .1) + k * .3)
+    whoosh(P(7, .5), .4, .12); munch(P(7, .8), 2)
+    power(P(8, .15), .18); bwoop(P(8, .2), 150, 500, .9, .2); woof(P(8, .7), .25)
+    woof(P(9, .02)); whoosh(P(9, .05), D(9) * .9, .35)
+    bwoop(P(10, .1), 700, 300, .5, .1)
+    munch(P(11, .32), 4); power(P(11, .55), .18)
+    for k in range(6): thud(P(12, .05 + k * .15), .15)
+    chime(P(12, .6), (84, 79, 76, 72), .08)
 else:
     st = [(0, .8), (1, .7), (3, .9), (6, -.2), (11, .1), (12, .1)]
     for i, off in st: bwoop(L[i]['start'] + off)
