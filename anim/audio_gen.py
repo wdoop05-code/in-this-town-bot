@@ -189,6 +189,36 @@ elif MODE == 'float':
     chime(P(11, .4), (76, 79, 84), .07); rise(P(11, .75), 1.0, .1)
     rise(P(12, .0), D(12) * 1.1, .16); whoosh(P(12, .2), 1.0, .2)
     chime(P(13, .55), (84, 79, 76, 72), .08)
+elif MODE == 'glow':
+    def S(i): return L[i]['start'] - .05
+    def D(i): return (L[i + 1]['start'] if i + 1 < len(L) else TOTAL) - L[i]['start']
+    def P(i, f): return S(i) + D(i) * f
+    def thud(at, vol=.6):
+        n = int(.5 * SR); tt = np.arange(n) / SR
+        add(sfx, np.sin(2*np.pi*(90 - 50*tt)*tt) * np.exp(-tt*8) * vol, at)
+    def shine(at, vol=.07): bwoop(at, 400, 1200, .7, vol * 1.6); chime(at + .3, (84, 88, 91, 96), vol)
+    def crickets(at, dur, vol=.05):
+        k = 0
+        while k * .5 < dur:
+            for j in range(3): add(sfx, note(4200, .03, 'pluck', vol), at + k * .5 + j * .06)
+            k += 1
+    def cluck(at, n=6, vol=.08):
+        for k in range(n): bwoop(at + k * .28, 700, 380, .12, vol)
+    shine(P(0, .3))
+    add(sfx, note(mid(91), .3, 'pluck', .06), P(1, .08)); shine(P(1, .48), .09); whoosh(P(1, .5), .8, .15)
+    shine(P(2, .1), .05)
+    for k in range(2): bwoop(P(3, .45) + k * .35, 320, 240, .25, .1)
+    bwoop(P(4, .5), 900, 80, .9, .22); thud(P(4, .5), .5)
+    add(sfx, note(mid(60), .4, 'pluck', .08), P(5, .55)); add(sfx, note(mid(64), .4, 'pluck', .08), P(5, .7))
+    crickets(P(6, .05), D(6) * .95)
+    for k in range(10): add(sfx, note(mid(84 + (k % 3) * 3), .08, 'pluck', .06), P(7, .02) + k * .09)
+    shine(P(7, .35), .1); whoosh(P(7, .35), 1.0, .2)
+    bwoop(P(8, .1), 500, 300, .5, .1); whoosh(P(8, .55), .4, .12)
+    cluck(P(9, .1), 7)
+    shine(P(10, .25), .1)
+    whoosh(P(11, .0), 1.6, .3); bwoop(P(11, .0), 300, 1600, 1.4, .16); chime(P(11, .45), (72, 76, 79, 84, 88, 91, 96), .08)
+    for k in range(4): add(sfx, note(1760, .12, 'pluck', .07), P(12, .05) + k * .25)
+    thud(P(13, .55), .4); cluck(P(13, .1), 5, .06); chime(P(13, .75), (84, 79, 76, 72), .08)
 else:
     st = [(0, .8), (1, .7), (3, .9), (6, -.2), (11, .1), (12, .1)]
     for i, off in st: bwoop(L[i]['start'] + off)
