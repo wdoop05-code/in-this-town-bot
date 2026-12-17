@@ -256,6 +256,34 @@ elif MODE == 'stone':
     thud_n = int(.4 * SR); tt = np.arange(thud_n) / SR
     add(sfx, np.sin(2*np.pi*(90 - 50*tt)*tt) * np.exp(-tt*8) * .5, P(13, .1))
     chime(P(13, .65), (84, 79, 76, 72), .08)
+elif MODE == 'late':
+    def S(i): return L[i]['start'] - .05
+    def D(i): return (L[i + 1]['start'] if i + 1 < len(L) else TOTAL) - L[i]['start']
+    def P(i, f): return S(i) + D(i) * f
+    def vanish(at, vol=.2): whoosh(at, .4, vol); bwoop(at, 1500, 300, .45, vol * .8); chime(at + .15, (91, 88, 84), .05)
+    def tick(at, n=4, vol=.07):
+        for k in range(n): add(sfx, note(mid(96 if k % 2 else 91), .05, 'pluck', vol), at + k * .25)
+    def bonk(at, vol=.4):
+        nn = int(.3 * SR); tt = np.arange(nn) / SR
+        add(sfx, np.sin(2*np.pi*(320 - 200*tt)*tt) * np.exp(-tt*14) * vol, at); chime(at + .1, (84, 88, 84, 88), .05)
+    def munch(at, vol=.12):
+        n = int(.08 * SR); add(sfx, np.convolve(rng.normal(0, 1, n), np.ones(20) / 20, 'same') * 5 * np.exp(-np.arange(n) / (SR * .03)) * vol, at)
+    tick(P(0, .05), 3); vanish(P(0, .48))
+    vanish(P(1, .28))
+    bonk(P(3, .45))
+    tick(P(4, .05), 4); vanish(P(4, .53))
+    for k in range(6): bwoop(P(5, .15) + k * .3, 260, 180, .2, .1)
+    vanish(P(6, .23))
+    for k in range(5): add(sfx, note(mid(72 + [0, 4, 7, 12, 7][k]), .14, 'pluck', .06), P(7, .1) + k * .18)
+    for k in range(4): munch(P(8, .18 + k * .14))
+    bwoop(P(8, .8), 600, 300, .4, .12)
+    tick(P(9, .05), 4); vanish(P(9, .4)); chime(P(9, .6))
+    for k in range(4): add(sfx, note(mid(67 - k * 3), .12, 'pluck', .05), P(10, .05) + k * .25)
+    bwoop(P(11, .55), 400, 900, .25, .15)
+    bwoop(P(12, .3), 700, 200, .5, .12)
+    nn = int(.4 * SR); tt = np.arange(nn) / SR
+    add(sfx, np.sin(2*np.pi*(90 - 50*tt)*tt) * np.exp(-tt*8) * .5, P(13, .05))
+    chime(P(13, .45), (84, 79, 76, 72), .08)
 else:
     st = [(0, .8), (1, .7), (3, .9), (6, -.2), (11, .1), (12, .1)]
     for i, off in st: bwoop(L[i]['start'] + off)
