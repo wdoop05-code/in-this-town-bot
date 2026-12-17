@@ -219,6 +219,43 @@ elif MODE == 'glow':
     whoosh(P(11, .0), 1.6, .3); bwoop(P(11, .0), 300, 1600, 1.4, .16); chime(P(11, .45), (72, 76, 79, 84, 88, 91, 96), .08)
     for k in range(4): add(sfx, note(1760, .12, 'pluck', .07), P(12, .05) + k * .25)
     thud(P(13, .55), .4); cluck(P(13, .1), 5, .06); chime(P(13, .75), (84, 79, 76, 72), .08)
+elif MODE == 'stone':
+    def S(i): return L[i]['start'] - .05
+    def D(i): return (L[i + 1]['start'] if i + 1 < len(L) else TOTAL) - L[i]['start']
+    def P(i, f): return S(i) + D(i) * f
+    def grind(at, dur=.45, vol=.3):
+        n = int(dur * SR); x = rng.normal(0, 1, n); x = np.convolve(x, np.ones(60) / 60, 'same') * 6
+        add(sfx, x * np.exp(-np.arange(n) / (dur * .5 * SR)) * vol, at)
+        nn = int(.4 * SR); tt = np.arange(nn) / SR
+        add(sfx, np.sin(2*np.pi*(70 - 30*tt)*tt) * np.exp(-tt*9) * vol * 1.3, at)
+    def crack(at, vol=.3):
+        for k in range(3):
+            n = int(.05 * SR); add(sfx, rng.normal(0, 1, n) * np.exp(-np.arange(n) / (SR * .01)) * vol, at + k * .07)
+    def sigh(at, vol=.12): bwoop(at, 420, 180, .8, vol)
+    def splash(at, vol=.5):
+        n = int(1.6 * SR); x = rng.normal(0, 1, n); x = np.convolve(x, np.ones(8) / 8, 'same')
+        add(sfx, x * np.exp(-np.arange(n) / (.45 * SR)) * vol, at)
+        nn = int(.5 * SR); tt = np.arange(nn) / SR
+        add(sfx, np.sin(2*np.pi*(80 - 40*tt)*tt) * np.exp(-tt*7) * .7, at)
+    grind(P(0, .4), .4, .2)
+    sigh(P(1, .1)); grind(P(1, .45))
+    grind(P(2, .4), .5, .25)
+    for k in range(3): add(sfx, note(mid(84), .06, 'pluck', .05), P(3, .1) + k * .12)
+    bwoop(P(3, .45), 600, 900, .3, .1)
+    for k in range(8): add(sfx, note(mid(72 + [0, 4, 7, 12][k % 4]), .12, 'pluck', .07), P(4, .45) + k * .06)
+    crack(P(4, .5), .2)
+    for k in range(5): grind(P(6, .22 + k * .12), .35, .18)
+    sigh(P(7, .3)); grind(P(7, .42), .5, .3)
+    for k in range(6): add(sfx, note(mid(76 + k * 2), .1, 'pluck', .06), P(8, .05) + k * .2)
+    bwoop(P(8, .85), 300, 700, .3, .12)
+    whoosh(P(9, .05), 1.0, .25); bwoop(P(9, .05), 500, 1200, .5, .12); bwoop(P(9, .3), 1200, 250, .6, .15); splash(P(9, .55))
+    for k in range(4): crack(P(10, .15 + k * .07), .22)
+    chime(P(10, .45))
+    bwoop(P(11, .3), 500, 300, .6, .1)
+    grind(P(12, .05), .3, .15)
+    thud_n = int(.4 * SR); tt = np.arange(thud_n) / SR
+    add(sfx, np.sin(2*np.pi*(90 - 50*tt)*tt) * np.exp(-tt*8) * .5, P(13, .1))
+    chime(P(13, .65), (84, 79, 76, 72), .08)
 else:
     st = [(0, .8), (1, .7), (3, .9), (6, -.2), (11, .1), (12, .1)]
     for i, off in st: bwoop(L[i]['start'] + off)
